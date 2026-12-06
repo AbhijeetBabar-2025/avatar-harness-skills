@@ -10,6 +10,11 @@ PASS=0; FAIL=0; FAILED_NAMES=""
 
 ok()   { PASS=$((PASS + 1)); printf '  ok   %s\n' "$1"; }
 bad()  { FAIL=$((FAIL + 1)); FAILED_NAMES="$FAILED_NAMES\n  - $1"; printf '  FAIL %s\n' "$1"; [ -n "${2:-}" ] && printf '       %s\n' "$2"; }
+SKIP=0
+skip() { SKIP=$((SKIP + 1)); printf '  skip %s\n' "$1"; }
+# Optional parts (removed by `make minimal`): tests for them skip when absent.
+has_research() { [ -d "$H/avatars/research" ]; }
+has_loop() { [ -d "$H/kernel/loop" ]; }
 check() { local name="$1"; shift; if "$@" >/dev/null 2>&1; then ok "$name"; else bad "$name"; fi; }
 contains() { case "$1" in *"$2"*) return 0 ;; *) return 1 ;; esac; }
 # Portable in-place substitution (BSD and GNU sed differ on -i).
@@ -94,15 +99,17 @@ fi
 if run_group phase3; then
   echo "phase3: switching and clock-in"
   fresh
-  check "switch to research succeeds" bash "$H/scripts/avatar.sh" switch research
-  check "active link points at research" test "$(basename "$(readlink "$H/.harness/active")")" = research
-  check "switch is logged" grep -q 'research' "$H/.harness/switch.log"
-  rm "$H/avatars/work/verify.sh"
-  check "switch to an invalid avatar is refused" sh -c "! bash '$H/scripts/avatar.sh' switch work"
-  check "refused switch keeps the previous avatar" test "$(basename "$(readlink "$H/.harness/active")")" = research
-  check "switch to unknown avatar is refused" sh -c "! bash '$H/scripts/avatar.sh' switch nobody"
-  out="$(bash "$H/kernel/hooks/session-start.sh" < /dev/null)"
-  if contains "$out" "Active avatar: research" && contains "$out" "research-001"; then ok "session start shows avatar and next feature"; else bad "session start shows avatar and next feature" "$out"; fi
+  if has_research; then
+    check "switch to research succeeds" bash "$H/scripts/avatar.sh" switch research
+    check "active link points at research" test "$(basename "$(readlink "$H/.harness/active")")" = research
+    check "switch is logged" grep -q 'research' "$H/.harness/switch.log"
+    rm "$H/avatars/work/verify.sh"
+    check "switch to an invalid avatar is refused" sh -c "! bash '$H/scripts/avatar.sh' switch work"
+    check "refused switch keeps the previous avatar" test "$(basename "$(readlink "$H/.harness/active")")" = research
+    check "switch to unknown avatar is refused" sh -c "! bash '$H/scripts/avatar.sh' switch nobody"
+    out="$(bash "$H/kernel/hooks/session-start.sh" < /dev/null)"
+    if contains "$out" "Active avatar: research" && contains "$out" "research-001"; then ok "session start shows avatar and next feature"; else bad "session start shows avatar and next feature" "$out"; fi
+  else skip "phase3: switching via the research avatar (not installed)"; fi
   rm "$H/.harness/active"
   out="$(bash "$H/kernel/hooks/session-start.sh" < /dev/null)"
   if contains "$out" "no active avatar"; then ok "session start explains a missing avatar"; else bad "session start explains a missing avatar" "$out"; fi
@@ -133,17 +140,30 @@ if run_group phase4; then
   expect_decision "core denies editing core guardrails" deny "$(file_call Edit "$H/kernel/guardrails.json")"
   expect_decision "core denies hand-setting passing" deny '{"tool_name":"Edit","tool_input":{"file_path":"/p/avatars/work/feature_list.json","old_string":"\"state\": \"active\"","new_string":"\"state\": \"passing\""}}'
   expect_decision "core allows setting active" allow '{"tool_name":"Edit","tool_input":{"file_path":"/p/avatars/work/feature_list.json","old_string":"\"state\": \"not_started\"","new_string":"\"state\": \"active\""}}'
+  expect_decision "core denies shell rewrite to passing (jq)" deny "$(bash_call "jq '.features[0].state=\"passing\"' avatars/work/feature_list.json > t && mv t avatars/work/feature_list.json")"
+  expect_decision "core denies shell rewrite to passing (sed)" deny "$(bash_call "sed -i '' 's/active/passing/' avatars/work/feature_list.json")"
+  expect_decision "core denies shell rewrite to passing (python)" deny "$(bash_call "python3 -c 'import json;d=json.load(open(\"feature_list.json\"));d[\"state\"]=\"passing\";open(\"feature_list.json\",\"w\").write(json.dumps(d))'")"
+  expect_decision "core allows reading passing features" allow "$(bash_call "jq '.features[] | select(.state==\"passing\")' avatars/work/feature_list.json")"
+  expect_decision "core allows the verify script" allow "$(bash_call 'bash scripts/verify-feature.sh F-1')"
+  expect_decision "core asks for a variable as the command" ask "$(bash_call 'g=git; $g push --force origin main')"
+  expect_decision "core asks for a quoted variable command" ask "$(bash_call 'c=rm; "$c" -rf src')"
+  expect_decision "core asks for eval" ask "$(bash_call 'eval "$cmd"')"
+  expect_decision "core allows variables as arguments" allow "$(bash_call 'ls "$HOME" && echo $PATH')"
+  expect_decision "core allows command substitution" allow "$(bash_call 'echo "$(date)"')"
   expect_decision "core allows ordinary commands" allow "$(bash_call 'ls -la && make test')"
   expect_decision "work asks before new dependency" ask "$(bash_call 'npm install left-pad')"
   expect_decision "work allows lockfile install" allow "$(bash_call 'npm install')"
   expect_decision "work allows writing code" allow "$(file_call Write "$H/src/app.py")"
-  ln -sfn ../avatars/research "$H/.harness/active"
-  expect_decision "research denies writes outside its folder" deny "$(file_call Write "$H/src/app.py")"
-  expect_decision "research allows writing reports" allow "$(file_call Write "$H/avatars/research/reports/acme-pricing-2026-12-05.md")"
-  expect_decision "research denies broker order API" deny '{"tool_name":"WebFetch","tool_input":{"url":"https://api.alpaca.markets/v2/orders","prompt":"x"}}'
-  expect_decision "research deny beats core ask (messages)" deny '{"tool_name":"mcp__plugin_small-business_gmail__send_message","tool_input":{}}'
-  expect_decision "research still inherits core force-push deny" deny "$(bash_call 'git push -f')"
-  echo '{not json' > "$H/avatars/research/guardrails.json"
+  if has_research; then
+    ln -sfn ../avatars/research "$H/.harness/active"
+    expect_decision "research denies writes outside its folder" deny "$(file_call Write "$H/src/app.py")"
+    expect_decision "research allows writing reports" allow "$(file_call Write "$H/avatars/research/reports/acme-pricing-2026-12-05.md")"
+    expect_decision "research denies broker order API" deny '{"tool_name":"WebFetch","tool_input":{"url":"https://api.alpaca.markets/v2/orders","prompt":"x"}}'
+    expect_decision "research deny beats core ask (messages)" deny '{"tool_name":"mcp__plugin_small-business_gmail__send_message","tool_input":{}}'
+    expect_decision "research still inherits core force-push deny" deny "$(bash_call 'git push -f')"
+  else skip "phase4: research avatar rules (not installed)"; fi
+  ln -sfn ../avatars/work "$H/.harness/active"
+  echo '{not json' > "$H/avatars/work/guardrails.json"
   printf '%s' "$(bash_call 'ls')" | bash "$H/kernel/hooks/guard.sh" >/dev/null 2>&1
   if [ $? -eq 2 ]; then ok "guard fails closed on broken rules (exit 2)"; else bad "guard fails closed on broken rules"; fi
   cleanup
@@ -177,18 +197,20 @@ if run_group phase5; then
   out="$(bash "$H/scripts/verify-feature.sh" "$L" w1 2>&1)"
   if contains "$out" REGRESSION && [ "$(jq -r '.features[0].state' "$L")" = passing ]; then ok "regression is reported, passing never downgraded"; else bad "regression handling" "$out"; fi
 
-  R="$H/avatars/research/reports"
-  check "research verify passes with no reports" bash "$H/avatars/research/verify.sh"
-  check "research verify --require-report fails with none" sh -c "! bash '$H/avatars/research/verify.sh' --require-report"
-  printf '# acme-pricing\n\nAs of: 2026-12-05\n\nDisclaimer: research only.\n' > "$R/acme-pricing-2026-12-05.md"
-  out="$(bash "$H/avatars/research/verify.sh" 2>&1)"
-  if contains "$out" "no linked source"; then ok "research verify rejects a report without sources"; else bad "research verify rejects a report without sources" "$out"; fi
-  printf '\n## Sources\n- https://example.com/acme\n' >> "$R/acme-pricing-2026-12-05.md"
-  check "research verify accepts a sourced report" bash "$H/avatars/research/verify.sh" --require-report
-  check "research --require-raw needs a Raw data line" sh -c "! bash '$H/avatars/research/verify.sh' --require-raw"
-  mkdir -p "$R/raw"; echo '{}' > "$R/raw/acme-pricing.json"
-  printf 'Raw data: avatars/research/reports/raw/acme-pricing.json\n' >> "$R/acme-pricing-2026-12-05.md"
-  check "research --require-raw passes when raw data exists" bash "$H/avatars/research/verify.sh" --require-report --require-raw
+  if has_research; then
+    R="$H/avatars/research/reports"
+    check "research verify passes with no reports" bash "$H/avatars/research/verify.sh"
+    check "research verify --require-report fails with none" sh -c "! bash '$H/avatars/research/verify.sh' --require-report"
+    printf '# acme-pricing\n\nAs of: 2026-12-05\n\nDisclaimer: research only.\n' > "$R/acme-pricing-2026-12-05.md"
+    out="$(bash "$H/avatars/research/verify.sh" 2>&1)"
+    if contains "$out" "no linked source"; then ok "research verify rejects a report without sources"; else bad "research verify rejects a report without sources" "$out"; fi
+    printf '\n## Sources\n- https://example.com/acme\n' >> "$R/acme-pricing-2026-12-05.md"
+    check "research verify accepts a sourced report" bash "$H/avatars/research/verify.sh" --require-report
+    check "research --require-raw needs a Raw data line" sh -c "! bash '$H/avatars/research/verify.sh' --require-raw"
+    mkdir -p "$R/raw"; echo '{}' > "$R/raw/acme-pricing.json"
+    printf 'Raw data: avatars/research/reports/raw/acme-pricing.json\n' >> "$R/acme-pricing-2026-12-05.md"
+    check "research --require-raw passes when raw data exists" bash "$H/avatars/research/verify.sh" --require-report --require-raw
+  else skip "phase5: research verify (not installed)"; fi
   check "work verify runs the target pipeline" env WORK_VERIFY_CMD=true bash "$H/avatars/work/verify.sh"
   check "work verify fails when the pipeline fails" sh -c "! env WORK_VERIFY_CMD=false bash '$H/avatars/work/verify.sh'"
   cleanup
@@ -208,6 +230,7 @@ if run_group phase6; then
   check "adding-an-avatar guide exists" grep -q 'avatar.sh new' "$H/docs/ADDING-AN-AVATAR.md"
   check "core architecture doc exists" test -s "$H/kernel/ARCHITECTURE.md"
   check "hooks registered for all four events" sh -c "jq -e '.hooks | has(\"SessionStart\") and has(\"PreToolUse\") and has(\"PostToolUse\") and has(\"Stop\")' '$H/.claude/settings.json'"
+  check "Claude Code sandbox enabled by default" sh -c "jq -e '.sandbox.enabled == true' '$H/.claude/settings.json'"
   cleanup
 fi
 
@@ -215,12 +238,14 @@ fi
 if run_group phase7; then
   echo "phase7: maker-checker loop"
   fresh
-  for f in goal-template.md maker-prompt.md checker-prompt.md loop-state-template.md; do
-    check "loop template $f exists" test -s "$H/kernel/loop/$f"
-  done
-  check "loop command uses a separate checker" grep -qi 'fresh context' "$H/.claude/commands/avatar-loop.md"
-  check "loop has a stop condition and budget" sh -c "grep -qi 'max rounds' '$H/kernel/loop/goal-template.md'"
-  check "loop uses the avatar verify as the judge" grep -q 'verify-feature.sh' "$H/.claude/commands/avatar-loop.md"
+  if has_loop; then
+    for f in goal-template.md maker-prompt.md checker-prompt.md loop-state-template.md; do
+      check "loop template $f exists" test -s "$H/kernel/loop/$f"
+    done
+    check "loop command uses a separate checker" grep -qi 'fresh context' "$H/.claude/commands/avatar-loop.md"
+    check "loop has a stop condition and budget" sh -c "grep -qi 'max rounds' '$H/kernel/loop/goal-template.md'"
+    check "loop uses the avatar verify as the judge" grep -q 'verify-feature.sh' "$H/.claude/commands/avatar-loop.md"
+  else skip "phase7: maker-checker loop (not installed)"; fi
   cleanup
 fi
 
@@ -228,22 +253,47 @@ fi
 if run_group phase8; then
   echo "phase8: graph, handoffs and approval"
   fresh
-  out="$(bash "$H/scripts/avatar.sh" handoff research work "Build a script that saves raw API output")"
-  F="$(printf '%s' "$out" | sed -n 's/^Handoff written: //p')"
-  check "handoff written as pending" grep -q '^status: pending$' "$H/$F"
-  out="$(bash "$H/scripts/avatar.sh" status)"
-  if contains "$out" "waiting for human approval"; then ok "target avatar sees the pending handoff"; else bad "target avatar sees the pending handoff" "$out"; fi
-  expect_decision "agent cannot approve (guard)" deny "$(bash_call "bash scripts/avatar.sh approve $F")"
-  check "human approval via script works" bash "$H/scripts/avatar.sh" approve "$F"
-  check "approved handoff is marked" grep -q '^status: approved$' "$H/$F"
-  check "approving twice is refused" sh -c "! bash '$H/scripts/avatar.sh' approve '$F'"
-  out="$(bash "$H/scripts/avatar.sh" status)"
-  if contains "$out" "Approved handoff to act on"; then ok "target avatar sees the approved handoff"; else bad "target avatar sees the approved handoff" "$out"; fi
+  if has_research; then
+    out="$(bash "$H/scripts/avatar.sh" handoff research work "Build a script that saves raw API output")"
+    F="$(printf '%s' "$out" | sed -n 's/^Handoff written: //p')"
+    check "handoff written as pending" grep -q '^status: pending$' "$H/$F"
+    out="$(bash "$H/scripts/avatar.sh" status)"
+    if contains "$out" "waiting for human approval"; then ok "target avatar sees the pending handoff"; else bad "target avatar sees the pending handoff" "$out"; fi
+    expect_decision "agent cannot approve (guard)" deny "$(bash_call "bash scripts/avatar.sh approve $F")"
+    check "human approval via script works" bash "$H/scripts/avatar.sh" approve "$F"
+    check "approved handoff is marked" grep -q '^status: approved$' "$H/$F"
+    check "approving twice is refused" sh -c "! bash '$H/scripts/avatar.sh' approve '$F'"
+    out="$(bash "$H/scripts/avatar.sh" status)"
+    if contains "$out" "Approved handoff to act on"; then ok "target avatar sees the approved handoff"; else bad "target avatar sees the approved handoff" "$out"; fi
+  else skip "phase8: research to work handoff (not installed)"; fi
   check "handoff to self is refused" sh -c "! bash '$H/scripts/avatar.sh' handoff work work x"
   check "graph doc draws routing and approval" sh -c "grep -q 'mermaid' '$H/docs/graph.md' && grep -qi 'approve' '$H/docs/graph.md'"
   cleanup
 fi
 
+# ---------------------------------------------------------------- phase 9
+if run_group phase9; then
+  echo "phase9: minimal profile"
+  fresh
+  if has_research; then
+    printf '# mine\n' > "$H/avatars/research/reports/mine.md"
+    check "minimal refuses while research has your reports" sh -c "! bash '$H/scripts/minimal.sh'"
+    check "refusal removes nothing" test -d "$H/kernel/loop"
+    rm "$H/avatars/research/reports/mine.md"
+    ln -sfn ../avatars/research "$H/.harness/active"
+    check "minimal refuses while research is active" sh -c "! bash '$H/scripts/minimal.sh'"
+    ln -sfn ../avatars/work "$H/.harness/active"
+  else skip "phase9: refusal cases need the research avatar (not installed)"; fi
+  check "minimal succeeds" bash "$H/scripts/minimal.sh"
+  check "research avatar removed" test ! -e "$H/avatars/research"
+  check "loop files removed" sh -c "test ! -e '$H/kernel/loop' && test ! -e '$H/.claude/commands/avatar-loop.md'"
+  check "CLAUDE.md no longer maps the loop" sh -c "! grep -q 'avatar-loop' '$H/CLAUDE.md'"
+  check "core kept (guard, gate, work avatar)" sh -c "test -f '$H/kernel/hooks/guard.sh' && test -f '$H/kernel/hooks/verify-gate.sh' && test -d '$H/avatars/work'"
+  check "minimal is idempotent" bash "$H/scripts/minimal.sh"
+  expect_decision "guard still denies force-push after minimal" deny "$(bash_call 'git push --force origin main')"
+  cleanup
+fi
+
 echo
-echo "passed: $PASS  failed: $FAIL"
+echo "passed: $PASS  failed: $FAIL  skipped: $SKIP"
 if [ $FAIL -ne 0 ]; then printf 'failed tests:%b\n' "$FAILED_NAMES"; exit 1; fi

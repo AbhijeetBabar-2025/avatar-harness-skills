@@ -6,7 +6,7 @@ harness is worth it against plain Claude, and a token meter. The guardrails ship
 directions (what must be blocked is blocked, what must be allowed is allowed) and cost zero tokens.
 
 ## What makes it different
-- **Tested guardrails, both ways.** The template has 96 tests. They run without a model and spend zero tokens.
+- **Tested guardrails, both ways.** The template has 117 tests. They run without a model and spend zero tokens.
 - **A verify gate.** A Stop hook runs the active feature's check and sends the agent back to work once if it fails.
   A guard rule blocks Edit and Write tools from marking a feature passing by hand; `verify-feature.sh`, which runs the
   check, is the intended path.
@@ -28,7 +28,8 @@ Tested on Claude Code 2.1.337, macOS (Bash 3.2) and Debian (Bash 5.2). Needs bas
    From a local checkout, use `/plugin marketplace add <path-to-checkout>` instead. To try it without installing:
    `claude --plugin-dir <path-to-checkout>/avatar-harness-skills`.
    Restart the session; skills appear as `avatar-harness-skills:<skill>`.
-2. **Scaffold.** Ask Claude to "set up hooks and avatars here". The `harness-scaffold` skill installs the tested
+2. **Scaffold.** Ask Claude to "set up hooks and avatars here". Run `make minimal` afterwards to keep only the core
+   (guard, Stop gate, work avatar) and add parts as you need them. The `harness-scaffold` skill installs the tested
    template into your project and runs `make setup`.
 3. **Check.** Run `make check` in your project to run the template's tests.
 
@@ -38,7 +39,7 @@ See also [CHANGELOG](CHANGELOG.md), [CONTRIBUTING](CONTRIBUTING.md) and [SECURIT
 | Skill | Use when |
 |---|---|
 | `harness-engineering` | Designing or reviewing any harness; routes to the others |
-| `harness-scaffold` | Installing the tested avatar harness template into a project (96 tests) |
+| `harness-scaffold` | Installing the tested avatar harness template into a project (117 tests) |
 | `harness-guardrails` | Adding/testing deny and ask rules, protecting secrets, money and the guard itself |
 | `harness-verification` | Feature lists, pass-state gate, Stop-hook gate, maker-checker loop, clock-in/out |
 | `harness-evals-cost` | Is it worth it? Eval sets, baseline arm, worth-it rule, token meter and caps |
@@ -56,13 +57,18 @@ See also [CHANGELOG](CHANGELOG.md), [CONTRIBUTING](CONTRIBUTING.md) and [SECURIT
 improvement loop, instructions, tools, guardrails, state, verification, evals, cost, orchestration, observability,
 maintenance, lessons from building the avatar harness, production checklist, 31 sources).
 
+[`docs/USING-THE-GUARD-ELSEWHERE.md`](docs/USING-THE-GUARD-ELSEWHERE.md): the guard's JSON contract, so a custom
+agent loop (Python, LangGraph, any SDK) can use the same rules, with a stdlib adapter in `docs/examples/`.
+
 ## Compatibility and limits
 - Tested with Claude Code 2.1.337 on macOS (Bash 3.2, BSD tools) and Debian (Bash 5.2, GNU tools). Needs bash, jq,
   python3 (cost meter) and make. Windows is untested (use WSL).
 - The guard matches tool names and command text with regular expressions. That is a strong floor against an agent's
   mistakes, **not a security boundary**. Tested: `sh -c '…'`, scripts written in the same command, and `.env` reads from
-  `python -c` or `node -e` are blocked; hiding a command behind a variable (`g=git; $g push --force`) is not. Pair it
-  with Claude Code's sandbox (`/sandbox`) for filesystem and network isolation when the stakes are real.
+  `python -c` or `node -e` are blocked, and so is a shell rewrite that marks a feature passing. A command run through
+  a variable or `eval` (`g=git; $g push --force`) cannot be read, so the guard asks you instead of guessing. The
+  template turns on Claude Code's sandbox (`sandbox.enabled` in `.claude/settings.json`) for filesystem and network
+  isolation; where the sandbox cannot start, Claude Code warns and runs without it.
 - The audit is a heuristic scan; the tests and a live check prove behaviour.
 - Hook input/output formats follow Claude Code's hook API; re-run `make check` and the live check after upgrading
   Claude Code.
@@ -81,6 +87,6 @@ uses the runner's Claude usage, so set a cost cap. `make check` only checks the 
 
 ## Develop
 `make check` runs lint and the zero-token test suite (skills format, cost meter, audit, the scaffold template's own
-96 tests, manifest validation). Requirements: bash, jq, python3 and make (Claude Code optional, for manifest validation).
+117 tests, manifest validation). Requirements: bash, jq, python3 and make (Claude Code optional, for manifest validation).
 
 Licence: Apache-2.0 (see `LICENSE`); third-party credits in `NOTICE`.

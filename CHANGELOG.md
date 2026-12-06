@@ -10,8 +10,12 @@ All notable changes to this plugin are recorded here. The format follows
 - Eight skills: harness-engineering, harness-scaffold, harness-guardrails, harness-verification,
   harness-evals-cost, harness-avatar, harness-ratchet and harness-audit.
 - A practices guide with sourced figures (`docs/HARNESS-ENGINEERING-PRACTICES.md`).
-- A scaffold template with work and research avatars.
+- A scaffold template with work and research avatars. Its guard also denies shell writes that mark a feature
+  passing, asks before running a command named by a variable or `eval`, and turns on Claude Code's sandbox. `make minimal` trims
+  it to the core (guard, Stop gate, work avatar) for people who want to start small.
 - A cost meter that reads token use from session transcripts.
+- `docs/USING-THE-GUARD-ELSEWHERE.md` and `docs/examples/guard_adapter.py`: the guard's contract and a stdlib
+  Python adapter for agent loops outside Claude Code.
 - A heuristic audit of an existing harness.
 - An `evals/` suite of six routing cases for `claude plugin eval` (authored, not yet run).
 - A plugin icon.
