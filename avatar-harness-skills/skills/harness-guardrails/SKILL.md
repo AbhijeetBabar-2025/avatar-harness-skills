@@ -41,7 +41,7 @@ Use `"ask"` for approval. No output = allow. Register in `.claude/settings.json`
 | Secrets | file tools on `\.env(?!\.(example\|sample\|template)$)`, keys, `id_rsa`; shell `cat/grep … .env` |
 | Money | MCP tools of brokers, payments, accounting writes |
 | Guard tampering | Edit/Write on rule files, hook scripts, `.claude/settings*.json` |
-| Self-certification | Edit/Write that sets a feature `passing`; running the human approval command |
+| Self-certification | Edit/Write or a shell write that sets a feature `passing`; running the human approval command |
 
 Ask: `git push`, sending email/messages, deploys/publish, installing a new dependency.
 Per domain, break the **lethal trifecta** (private data + untrusted content + outbound channel): e.g. a tax domain gets
@@ -57,8 +57,9 @@ no web except the tax authority's site and no messaging/upload tools.
 6. Mutation spot-check occasionally: remove the rule in a scratch copy; the tests must fail.
 
 ## Beyond regex
-Command-string regex is a floor, not a wall (aliases, scripts, `sh -c`). For real isolation enable the Claude Code
-sandbox (`/sandbox`: filesystem + network allowlist; cut prompts 84%), keep credentials outside the agent's reach,
+Command-string regex is a floor, not a wall (aliases, scripts, `sh -c`). Ask, don't guess, when the command is
+hidden: a program named by a variable or built by `eval` can't be checked. For real isolation enable the Claude Code
+sandbox (`"sandbox": {"enabled": true}` in settings; the template does; `/sandbox`: filesystem + network allowlist; cut prompts 84%), keep credentials outside the agent's reach,
 and enforce on intent where tools allow it.
 
 ## Common mistakes

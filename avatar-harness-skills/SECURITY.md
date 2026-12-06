@@ -15,11 +15,14 @@ In scope:
 ## Limits
 
 The guard is a regex floor, not a security boundary. It catches common mistakes, not a determined attacker.
-Pair it with `/sandbox` for real isolation.
+The scaffold template enables Claude Code's sandbox by default for real filesystem and network isolation.
 
-Known bypass: a command hidden in a shell variable (for example `c=rm; $c -rf dir`) is not matched by the
-regex rules.
+Handled since the first draft:
+- A command run through a shell variable or `eval` (for example `c=rm; "$c" -rf dir`) is not checked by text, so the
+  rule `core-indirect-command` asks the human instead.
+- A Bash rewrite that marks a feature passing (for example
+  `jq '.features[0].state="passing"' feature_list.json > t && mv t feature_list.json`) is denied by
+  `core-pass-state-shell`.
 
-Known bypass: a Bash rewrite of the feature list (for example
-`jq '.features[0].state="passing"' feature_list.json > t && mv t feature_list.json`) is not blocked, because the
-pass-state rule covers only the Edit, Write and MultiEdit tools.
+Still possible: indirection the text cannot show, such as a script written earlier and run later, an alias, or a
+program that edits files itself. The sandbox and the human approval of outward actions are the backstop.

@@ -82,6 +82,14 @@
       "what": "Setting a feature to passing by hand is blocked",
       "why": "Only a passing verification command may move a feature to passing (pass-state gating, L08).",
       "fix": "Run: bash scripts/verify-feature.sh <feature_list.json> <feature-id>"
+    },
+    {
+      "id": "core-pass-state-shell",
+      "tool": "^Bash$",
+      "match": "^(?=[\\s\\S]*feature_list\\.json)(?=[\\s\\S]*passing)(?=[\\s\\S]*(>|\\bmv\\b|\\bcp\\b|\\btee\\b|\\bsponge\\b|\\bsed\\b[\\s\\S]*\\s-i|\\bperl\\b[\\s\\S]*\\s-i|\\.write|writeFile|open\\([^)]*[\\\"']w))",
+      "what": "Shell write that marks a feature passing blocked",
+      "why": "Only a run of the feature's check may set it to passing; editing the file by hand or by script skips the check.",
+      "fix": "Run `bash scripts/verify-feature.sh <id>`; it runs the check and sets the state itself."
     }
   ],
   "ask": [
@@ -107,6 +115,14 @@
       "what": "Deploy or publish needs approval",
       "why": "It changes a live system.",
       "fix": "Confirm with the human."
+    },
+    {
+      "id": "core-indirect-command",
+      "tool": "^Bash$",
+      "match": "(^|[;&|(`\\n]\\s*)([\\\"']?\\$\\{?[A-Za-z_][A-Za-z0-9_]*\\}?[\\\"']?|eval)(\\s|$)",
+      "what": "Command run through a variable or eval",
+      "why": "The guard reads command text; a program named by a variable or built by eval cannot be checked, so it could hide a blocked command.",
+      "fix": "Write the command out literally so the guard can check it, or ask the human to approve this one."
     }
   ]
 }

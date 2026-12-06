@@ -4,7 +4,7 @@ SCRIPTS := $(shell find kernel scripts tests avatars -name '*.sh' -not -path './
 JSON := $(shell find . -name '*.json' -not -path './.git/*' -not -path './.harness/*')
 LISTS := $(wildcard feature_list.json) $(filter-out avatars/_template/%,$(wildcard avatars/*/feature_list.json))
 
-.PHONY: setup lint test validate check vcr status
+.PHONY: setup lint test validate check vcr status minimal
 
 setup: ## Check tools and make sure an avatar is active
 	@command -v jq >/dev/null || { echo "jq missing: brew install jq"; exit 1; }
@@ -30,3 +30,6 @@ vcr: ## Verified completion rate per feature list (L07)
 
 status:
 	@bash scripts/avatar.sh status
+
+minimal: ## Remove optional parts (research example, maker-checker loop); keep the core
+	@bash scripts/minimal.sh

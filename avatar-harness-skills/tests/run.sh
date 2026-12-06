@@ -57,6 +57,25 @@ if [ $r -eq 0 ]; then ok "template make check passes ($n tests)"; else bad "temp
 for f in README.md skills/harness-scaffold/SKILL.md; do
   check "$f states the real template test count ($n)" grep -q "$n tests" "$ROOT/$f"
 done
+cp -R "$ROOT/skills/harness-scaffold/template" "$TMP/min"
+(cd "$TMP/min" && make setup >/dev/null 2>&1 && make minimal >/dev/null 2>&1 && make check > "$TMP/min.txt" 2>&1); r=$?
+if [ $r -eq 0 ]; then ok "minimal profile: make check passes"; else bad "minimal profile: make check" "$(tail -5 "$TMP/min.txt")"; fi
+check "minimal profile: optional tests skip, not fail" grep -Eq '^passed: [0-9]+  failed: 0  skipped: [1-9]' "$TMP/min.txt"
+check "minimal profile: research and loop removed" sh -c "test ! -e '$TMP/min/avatars/research' && test ! -e '$TMP/min/kernel/loop'"
+
+echo "guard adapter (outside Claude Code)"
+AD="$ROOT/docs/examples/guard_adapter.py"
+gd() { python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); from guard_adapter import check_mapped; print(check_mapped(sys.argv[2], sys.argv[3], sys.argv[4])[0])' "$(dirname "$AD")" "$@"; }
+check "adapter denies force-push" test "$(gd "$TMP/tpl" shell 'git push --force origin main')" = deny
+check "adapter allows ordinary commands" test "$(gd "$TMP/tpl" shell 'ls -la')" = allow
+check "adapter asks before a new dependency (work avatar)" test "$(gd "$TMP/tpl" shell 'npm install left-pad')" = ask
+check "adapter denies reading .env via a mapped file tool" test "$(gd "$TMP/tpl" read_file "$TMP/tpl/.env")" = deny
+check "adapter fails closed without a guard" test "$(gd "$TMP/nowhere" shell 'ls')" = deny
+check "adapter fails closed on an unmapped tool" test "$(gd "$TMP/tpl" mystery 'x')" = deny
+cp -R "$TMP/tpl" "$TMP/broken" && echo '{not json' > "$TMP/broken/kernel/guardrails.json"
+check "adapter fails closed on broken rules" test "$(gd "$TMP/broken" shell 'ls')" = deny
+python3 "$AD" "$TMP/tpl" Bash '{"command":"git push -f"}' >/dev/null 2>&1; r=$?
+check "adapter CLI exits 2 on deny ($r)" test $r -eq 2
 
 echo "manifests"
 check "plugin manifest is JSON with name/version/description" jq -e '.name and .version and .description' "$ROOT/.claude-plugin/plugin.json"
@@ -78,6 +97,7 @@ echo "evals"
 EV_N=0
 for d in "$ROOT"/evals/*/; do
   [ -d "$d" ] || continue
+  [ "$(basename "$d")" = results ] && continue  # run output written by claude plugin eval, not a case
   EV_N=$((EV_N + 1)); c="$(basename "$d")"
   check "evals/$c: prompt.md front-matter has max_turns" awk 'NR==1 && $0!="---"{exit 1} NR>1 && $0=="---"{exit !f} /^max_turns: [0-9]+$/{f=1}' "$d/prompt.md"
   GN="$(find "$d/graders" -name '*.md' 2>/dev/null | wc -l | tr -d ' ')"
