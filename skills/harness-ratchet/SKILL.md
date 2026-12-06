@@ -24,6 +24,17 @@ One-off corrections are forgotten next session. Fix the harness so the error cla
 7. **Record it** in DECISIONS.md (or the rule's `why`): failure evidence, root cause, fix, expiry or review date.
    If you decided *not* to add a rule, note why (a `declined` entry) so it isn't re-proposed.
 
+## Report (always use this shape, even when you can't make the fix yet)
+State the classification out loud: the layer decides where the fix goes, so a reader must be able to check it.
+```
+Evidence: <the exact call or transcript line>
+Layer: <Context | Constraint | Verification | Planning>, because <one line>
+Fix: <the check, where it lives, its WHAT/WHY/FIX message>
+Tests: must catch <case>; must still allow <similar legitimate case>
+Record: <DECISIONS.md entry or rule `why`, review date>; re-run <task> in a fresh session
+```
+If files are missing, give the report as a plan and say what you need to apply it.
+
 ## Guardrails on the ratchet itself
 - Never weaken a test, grader or permission to make a failure disappear.
 - Rules earned from real failures only; don't brainstorm rules up front.

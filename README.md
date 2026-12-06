@@ -79,15 +79,36 @@ The `evals/` folder holds six routing cases for `claude plugin eval`, one per sk
 skill was invoked, and an `llm` rubric for the key method. Run them from the `avatar-harness-skills/` folder:
 
 ```bash
-claude plugin eval . --runs 3 --max-cost-usd <n>
+claude plugin eval . --runs 3 --judge-model sonnet --max-cost-usd <n>
 ```
 
 It adds a no-plugin baseline arm automatically. A run uses the runner's Claude usage, so set a cost cap.
 `make check` only checks the case files and spends nothing.
 
-**Results (2026-12-06, 3 runs per case per arm):** with the plugin 15 of 18 runs passed the rubric, plain Claude 7 of
-18, at about 0.6x the cost per run. It helps most on guardrails, evals-cost and avatar; it adds nothing on
-verification and audit; ratchet fails in both arms. Full table, method and caveats: [`evals/RESULTS.md`](evals/RESULTS.md).
+### Results (2026-12-06, 3 runs per case per arm, Sonnet judge)
+
+| | With the plugin | Plain Claude |
+|---|---|---|
+| Answers that passed the rubric | **18 / 18** | 6 / 18 |
+| Cost per run (API-equivalent) | $0.19 | $0.25 |
+| Cost per correct answer | **$0.19** | $0.75 |
+| Turns / seconds per run | 4.5 / 40 | 3.8 / 24 |
+
+Cost per case (with / without the plugin):
+
+| Case | Passed | Cost per run | Cost per correct answer |
+|---|---|---|---|
+| guardrails | 3 / 1 | $0.52 / $1.01 | $0.52 / $3.02 |
+| evals-cost | 3 / 0 | $0.11 / $0.08 | $0.11 / none correct |
+| avatar | 3 / 0 | $0.15 / $0.11 | $0.15 / none correct |
+| ratchet | 3 / 0 | $0.11 / $0.09 | $0.11 / none correct |
+| audit | 3 / 2 | $0.14 / $0.13 | $0.14 / $0.20 |
+| verification | 3 / 3 | $0.10 / $0.08 | $0.10 / $0.08 |
+
+Per correct answer the plugin is about 4x cheaper; per run it is 25% cheaper overall but a few cents dearer on five
+of six cases (loading a skill adds tokens), and it is slower. It helps most where a specific method matters
+(guardrails, evals-cost, avatar, ratchet) and little on verification and audit. Three runs per case is a small
+sample. Method, caveats and the history of the suite: [`evals/RESULTS.md`](evals/RESULTS.md).
 
 ## Develop
 `make check` runs lint and the zero-token test suite (skills format, cost meter, audit, the scaffold template's own
