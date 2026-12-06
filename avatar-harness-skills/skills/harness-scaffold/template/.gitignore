@@ -1,0 +1,4 @@
+# Local harness state: active avatar link, logs, handoffs, switch log
+.harness/
+# Scratch
+*.tmp

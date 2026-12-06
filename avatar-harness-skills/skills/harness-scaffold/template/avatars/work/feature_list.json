@@ -1,0 +1,17 @@
+{
+  "avatar": "work",
+  "rules": {
+    "single_active_feature": true,
+    "passing_requires_evidence": true,
+    "states": ["not_started", "active", "blocked", "passing"]
+  },
+  "features": [
+    {
+      "id": "work-001",
+      "behavior": "The target repository's full verification pipeline passes from a clean checkout.",
+      "verification": "bash avatars/work/verify.sh",
+      "state": "not_started",
+      "evidence": []
+    }
+  ]
+}

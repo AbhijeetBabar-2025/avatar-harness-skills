@@ -1,0 +1,18 @@
+{
+  "name": "avatar-harness-skills",
+  "version": "0.1.0",
+  "description": "Design, build, guard, verify and cost-check local agent harnesses on Claude Code, with switchable domain avatars.",
+  "author": {
+    "name": "Abhijeet Babar"
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "harness-engineering",
+    "agents",
+    "guardrails",
+    "hooks",
+    "evals",
+    "verification",
+    "avatars"
+  ]
+}
