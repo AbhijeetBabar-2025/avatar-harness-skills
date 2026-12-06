@@ -23,10 +23,10 @@ Tested on Claude Code 2.1.337, macOS (Bash 3.2) and Debian (Bash 5.2). Needs bas
 1. **Install.** Inside Claude Code, add the marketplace from GitHub, then install the plugin:
    ```bash
    /plugin marketplace add AbhijeetBabar-2025/avatar-harness-skills
-   /plugin install avatar-harness-skills@inhouse-skills
+   /plugin install avatar-harness-skills@avatar-harness-skills
    ```
    From a local checkout, use `/plugin marketplace add <path-to-checkout>` instead. To try it without installing:
-   `claude --plugin-dir <path-to-checkout>/avatar-harness-skills`.
+   `claude --plugin-dir <path-to-checkout>`.
    Restart the session; skills appear as `avatar-harness-skills:<skill>`.
 2. **Scaffold.** Ask Claude to "set up hooks and avatars here". Run `make minimal` afterwards to keep only the core
    (guard, Stop gate, work avatar) and add parts as you need them. The `harness-scaffold` skill installs the tested
@@ -76,7 +76,7 @@ agent loop (Python, LangGraph, any SDK) can use the same rules, with a stdlib ad
 ## Evals
 The `evals/` folder holds six routing cases for `claude plugin eval`, one per skill that is most often confused
 (guardrails, verification, evals-cost, audit, avatar, ratchet). Each case has a prompt, a grader that checks the
-skill was invoked, and an `llm` rubric for the key method. Run them from the `avatar-harness-skills/` folder:
+skill was invoked, and an `llm` rubric for the key method. Run them from the repository root:
 
 ```bash
 claude plugin eval . --runs 3 --judge-model sonnet --max-cost-usd <n>

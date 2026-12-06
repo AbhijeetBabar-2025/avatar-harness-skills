@@ -83,11 +83,12 @@ if command -v claude >/dev/null 2>&1; then
   check "plugin manifest valid (claude plugin validate)" claude plugin validate "$ROOT"
 else skip "claude plugin validate (claude CLI not installed)"; fi
 PV="$(jq -r .version "$ROOT/.claude-plugin/plugin.json")"
-MKT="$ROOT/../.claude-plugin/marketplace.json"
+MKT="$ROOT/.claude-plugin/marketplace.json"
 if [ -f "$MKT" ]; then
   MV="$(jq -r '.plugins[] | select(.name == "avatar-harness-skills") | .version' "$MKT")"
   if [ "$PV" = "$MV" ]; then ok "plugin.json version matches marketplace entry ($PV)"; else bad "plugin.json version matches marketplace entry" "plugin.json=$PV marketplace=$MV"; fi
-else skip "marketplace version match (../.claude-plugin/marketplace.json absent)"; fi
+  check "marketplace entry points at this folder (source ./)" jq -e '.plugins[] | select(.name == "avatar-harness-skills") | .source == "./"' "$MKT"
+else bad "marketplace manifest present" "missing $MKT"; fi
 CV="$(grep -m1 '^## \[[0-9]' "$ROOT/CHANGELOG.md" 2>/dev/null | sed 's/^## \[\([^]]*\)\].*/\1/')"
 if [ "$CV" = "$PV" ]; then ok "CHANGELOG top version matches plugin.json ($PV)"; else bad "CHANGELOG top version matches plugin.json" "changelog=$CV plugin.json=$PV"; fi
 check "CONTRIBUTING.md exists and is non-empty" test -s "$ROOT/CONTRIBUTING.md"

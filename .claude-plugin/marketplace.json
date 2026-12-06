@@ -1,0 +1,17 @@
+{
+  "name": "avatar-harness-skills",
+  "owner": {
+    "name": "Abhijeet Babar"
+  },
+  "metadata": {
+    "description": "Skills and a tested template for building local agent harnesses on Claude Code."
+  },
+  "plugins": [
+    {
+      "name": "avatar-harness-skills",
+      "version": "0.1.0",
+      "source": "./",
+      "description": "Design, build, guard, verify and cost-check local agent harnesses on Claude Code, with switchable domain avatars."
+    }
+  ]
+}
