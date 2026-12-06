@@ -3,3 +3,4 @@ __pycache__/
 .harness/
 docs/plans/
 evals/results/
+.DS_Store
