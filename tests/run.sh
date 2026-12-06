@@ -63,6 +63,26 @@ if [ $r -eq 0 ]; then ok "minimal profile: make check passes"; else bad "minimal
 check "minimal profile: optional tests skip, not fail" grep -Eq '^passed: [0-9]+  failed: 0  skipped: [1-9]' "$TMP/min.txt"
 check "minimal profile: research and loop removed" sh -c "test ! -e '$TMP/min/avatars/research' && test ! -e '$TMP/min/kernel/loop'"
 
+echo "scaffold install script"
+INS="$ROOT/skills/harness-scaffold/scripts/install.sh"
+mkdir -p "$TMP/i1"
+bash "$INS" "$TMP/i1" > "$TMP/i1.txt" 2>&1; r=$?
+if [ $r -eq 0 ] && grep -q '^passed: [0-9]*  failed: 0' "$TMP/i1.txt"; then ok "install into an empty folder: setup and check pass"; else bad "install into an empty folder" "exit $r: $(tail -5 "$TMP/i1.txt")"; fi
+mkdir -p "$TMP/i2/.claude" && echo '{"enabledPlugins":{"x@y":true}}' > "$TMP/i2/.claude/settings.json"
+bash "$INS" "$TMP/i2" > "$TMP/i2.txt" 2>&1; r=$?
+if [ $r -eq 0 ] && grep -q '^passed: [0-9]*  failed: 0' "$TMP/i2.txt"; then ok "install with a plugin-only settings.json passes (cp -n clash)"; else bad "install with a plugin-only settings.json" "exit $r: $(tail -5 "$TMP/i2.txt")"; fi
+check "settings merged: existing keys kept" jq -e '.enabledPlugins["x@y"] == true' "$TMP/i2/.claude/settings.json"
+check "settings merged: all template hooks added" jq -e '.hooks | has("SessionStart") and has("PreToolUse") and has("PostToolUse") and has("PostToolUseFailure") and has("Stop")' "$TMP/i2/.claude/settings.json"
+mkdir -p "$TMP/i3/.claude" && echo '{"hooks":{"Stop":[]}}' > "$TMP/i3/.claude/settings.json" && echo mine > "$TMP/i3/CLAUDE.md"
+cp "$TMP/i3/.claude/settings.json" "$TMP/i3.settings"
+bash "$INS" "$TMP/i3" > "$TMP/i3.txt" 2>&1; r=$?
+check "settings with own hooks are left unchanged" cmp -s "$TMP/i3.settings" "$TMP/i3/.claude/settings.json"
+check "existing CLAUDE.md is never overwritten" test "$(cat "$TMP/i3/CLAUDE.md")" = mine
+check "manual merges are listed and exit 3 ($r)" sh -c "[ $r -eq 3 ] && grep -q 'CLAUDE.md' '$TMP/i3.txt' && grep -q 'settings.json' '$TMP/i3.txt'"
+bash "$INS" "$TMP/no-such-dir" > "$TMP/i4.txt" 2>&1; r=$?
+check "missing target fails with WHAT/WHY/FIX ($r)" sh -c "[ $r -eq 1 ] && grep -q '^FIX:' '$TMP/i4.txt'"
+check "scaffold skill uses the install script" grep -q 'scripts/install.sh' "$ROOT/skills/harness-scaffold/SKILL.md"
+
 echo "guard adapter (outside Claude Code)"
 AD="$ROOT/docs/examples/guard_adapter.py"
 gd() { python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); from guard_adapter import check_mapped; print(check_mapped(sys.argv[2], sys.argv[3], sys.argv[4])[0])' "$(dirname "$AD")" "$@"; }

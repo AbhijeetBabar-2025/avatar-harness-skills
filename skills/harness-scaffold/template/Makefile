@@ -17,8 +17,9 @@ lint: ## Layer 1: bash syntax and JSON validity
 	@for f in $(JSON); do jq empty "$$f" 2>/dev/null || { echo "invalid JSON: $$f"; exit 1; }; done
 	@echo "lint ok"
 
-test: ## Layer 2: behaviour tests
+test: ## Layer 2: behaviour tests (core suite, then each avatar's tests/run.sh)
 	@bash tests/run.sh
+	@bash scripts/test-avatars.sh
 
 validate: ## Every avatar meets the contract
 	@bash scripts/avatar.sh validate --all

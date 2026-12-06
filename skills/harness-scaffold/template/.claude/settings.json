@@ -44,6 +44,17 @@
           }
         ]
       }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/kernel/hooks/audit-log.sh\""
+          }
+        ]
+      }
     ]
   }
 }

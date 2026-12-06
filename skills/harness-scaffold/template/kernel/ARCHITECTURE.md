@@ -18,7 +18,7 @@ avatars plug into four fixed seams. Adding an avatar never changes a file in `ke
 | --- | --- | --- | --- |
 | SessionStart | `session-start.sh` | Clock-in: avatar, next feature, progress tail | L05, L06 |
 | PreToolUse | `guard.sh` | Merge core + avatar rules; deny wins over ask; fail closed | L07, L10 |
-| PostToolUse | `audit-log.sh` | One redacted JSONL line per call in `.harness/logs/<avatar>.jsonl` | L11 |
+| PostToolUse, PostToolUseFailure | `audit-log.sh` | One redacted JSONL line per call in `.harness/logs/<avatar>.jsonl`; `ok` false with the error's first line on failure | L11 |
 | Stop | `verify-gate.sh` | Block "done" while the active feature's check fails (once per stop) | L09 |
 
 ## Active avatar

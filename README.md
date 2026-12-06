@@ -6,7 +6,7 @@ harness is worth it against plain Claude, and a token meter. The guardrails ship
 directions (what must be blocked is blocked, what must be allowed is allowed) and cost zero tokens.
 
 ## What makes it different
-- **Tested guardrails, both ways.** The template has 117 tests. They run without a model and spend zero tokens.
+- **Tested guardrails, both ways.** The template has 129 tests. They run without a model and spend zero tokens.
 - **A verify gate.** A Stop hook runs the active feature's check and sends the agent back to work once if it fails.
   A guard rule blocks Edit and Write tools from marking a feature passing by hand; `verify-feature.sh`, which runs the
   check, is the intended path.
@@ -39,7 +39,7 @@ See also [CHANGELOG](CHANGELOG.md), [CONTRIBUTING](CONTRIBUTING.md) and [SECURIT
 | Skill | Use when |
 |---|---|
 | `harness-engineering` | Designing or reviewing any harness; routes to the others |
-| `harness-scaffold` | Installing the tested avatar harness template into a project (117 tests) |
+| `harness-scaffold` | Installing the tested avatar harness template into a project (129 tests) |
 | `harness-guardrails` | Adding/testing deny and ask rules, protecting secrets, money and the guard itself |
 | `harness-verification` | Feature lists, pass-state gate, Stop-hook gate, maker-checker loop, clock-in/out |
 | `harness-evals-cost` | Is it worth it? Eval sets, baseline arm, worth-it rule, token meter and caps |
@@ -112,6 +112,6 @@ sample. Method, caveats and the history of the suite: [`evals/RESULTS.md`](evals
 
 ## Develop
 `make check` runs lint and the zero-token test suite (skills format, cost meter, audit, the scaffold template's own
-117 tests, manifest validation). Requirements: bash, jq, python3 and make (Claude Code optional, for manifest validation).
+129 tests, manifest validation). Requirements: bash, jq, python3 and make (Claude Code optional, for manifest validation).
 
 Licence: Apache-2.0 (see `LICENSE`); third-party credits in `NOTICE`.

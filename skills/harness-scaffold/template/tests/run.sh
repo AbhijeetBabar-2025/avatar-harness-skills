@@ -226,9 +226,35 @@ if run_group phase6; then
   check "audit log written per avatar" test -s "$LOG"
   check "audit log line is valid JSON" sh -c "tail -1 '$LOG' | jq -e '.tool == \"Bash\" and .avatar == \"work\"'"
   check "audit log redacts secrets" sh -c "! grep -q abcd1234secret '$LOG'"
+  # ok: true after PostToolUse, false after PostToolUseFailure or an interrupt, null only when unknowable.
+  audit() { printf '%s' "$1" | bash "$H/kernel/hooks/audit-log.sh"; tail -1 "$LOG"; }
+  out="$(audit '{"hook_event_name":"PostToolUse","tool_name":"Bash","tool_input":{"command":"ls"},"tool_response":{"stdout":"a","stderr":"","interrupted":false,"isImage":false}}')"
+  check "audit ok=true for a successful Bash call" sh -c "printf '%s' '$out' | jq -e '.ok == true'"
+  out="$(audit '{"hook_event_name":"PostToolUseFailure","tool_name":"Bash","tool_input":{"command":"false"},"error":"Exit code 1\nboom token=abcd1234secret","is_interrupt":false}')"
+  check "audit ok=false for a failed Bash call" sh -c "printf '%s' '$out' | jq -e '.ok == false'"
+  check "audit records the failure's first line" sh -c "printf '%s' '$out' | jq -e '.error == \"Exit code 1\"'"
+  check "audit failure line is redacted" sh -c "! grep -q abcd1234secret '$LOG'"
+  out="$(audit '{"hook_event_name":"PostToolUse","tool_name":"Bash","tool_input":{"command":"sleep 9"},"tool_response":{"stdout":"","stderr":"","interrupted":true}}')"
+  check "audit ok=false for an interrupted call" sh -c "printf '%s' '$out' | jq -e '.ok == false'"
+  out="$(audit '{"tool_name":"Bash","tool_input":{"command":"ls"},"tool_response":{"stdout":"a"}}')"
+  check "audit ok=null when the event is unknown" sh -c "printf '%s' '$out' | jq -e '.ok == null'"
+  check "audit hook registered for failed calls" sh -c "jq -e '.hooks.PostToolUseFailure[0].hooks[0].command | contains(\"audit-log.sh\")' '$H/.claude/settings.json'"
   check "clean-state checklist exists" grep -q 'Build' "$H/kernel/clean-state-checklist.md"
   check "adding-an-avatar guide exists" grep -q 'avatar.sh new' "$H/docs/ADDING-AN-AVATAR.md"
   check "core architecture doc exists" test -s "$H/kernel/ARCHITECTURE.md"
+  # Avatar tests are discovered: avatars/<name>/tests/run.sh runs with `make test`.
+  check "make test runs avatar tests" grep -q 'scripts/test-avatars.sh' "$H/Makefile"
+  check "no avatar tests is not a failure" bash "$H/scripts/test-avatars.sh"
+  mkdir -p "$H/avatars/work/tests" "$H/avatars/_template/tests"
+  printf '#!/bin/bash\necho work-avatar-tests-ran\n' > "$H/avatars/work/tests/run.sh"
+  printf '#!/bin/bash\nexit 1\n' > "$H/avatars/_template/tests/run.sh"
+  out="$(bash "$H/scripts/test-avatars.sh" 2>&1)"; r=$?
+  if [ $r -eq 0 ] && contains "$out" "work-avatar-tests-ran"; then ok "avatar tests run and pass"; else bad "avatar tests run and pass" "$out"; fi
+  check "_template tests are not run" sh -c "! bash '$H/scripts/test-avatars.sh' | grep -q _template"
+  mkdir -p "$H/avatars/demo/tests"; printf '#!/bin/bash\nexit 3\n' > "$H/avatars/demo/tests/run.sh"
+  out="$(bash "$H/scripts/test-avatars.sh" 2>&1)"; r=$?
+  if [ $r -ne 0 ] && contains "$out" "demo"; then ok "a failing avatar suite fails and is named"; else bad "a failing avatar suite fails and is named" "exit $r: $out"; fi
+  rm -rf "$H/avatars/demo" "$H/avatars/work/tests" "$H/avatars/_template/tests"
   check "hooks registered for all four events" sh -c "jq -e '.hooks | has(\"SessionStart\") and has(\"PreToolUse\") and has(\"PostToolUse\") and has(\"Stop\")' '$H/.claude/settings.json'"
   check "Claude Code sandbox enabled by default" sh -c "jq -e '.sandbox.enabled == true' '$H/.claude/settings.json'"
   cleanup

@@ -4,6 +4,24 @@ All notable changes to this plugin are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-06
+
+Fixes from the first real install (a research-assistant project).
+
+### Added
+- `skills/harness-scaffold/scripts/install.sh`: copies the template without overwriting, merges a hook-free
+  `.claude/settings.json` (keeps the project's keys), runs `make setup && make check`, and lists files that need
+  a manual merge (exit 3).
+- `make test` runs each avatar's own suite (`avatars/<name>/tests/run.sh`) through `scripts/test-avatars.sh`.
+
+### Fixed
+- Install no longer stops at the first existing file: BSD `cp -n` exits 1 when it skips one, which broke
+  `cp -Rn ... && make setup` on macOS.
+- The audit log recorded `"ok": null` for every Bash call. It now registers on `PostToolUseFailure` too:
+  `ok` is false (with the error's first line, redacted) for failed or interrupted calls, true after
+  `PostToolUse`, and null only when the event is unknown.
+- The scaffold skill says that hook-registration tests fail until the settings merge is done.
+
 ## [0.1.0] - 2026-12-06
 
 ### Added
