@@ -82,8 +82,12 @@ skill was invoked, and an `llm` rubric for the key method. Run them from the `av
 claude plugin eval . --runs 3 --max-cost-usd <n>
 ```
 
-It adds a no-plugin baseline arm automatically. These evals are authored but results are not yet published. A run
-uses the runner's Claude usage, so set a cost cap. `make check` only checks the case files and spends nothing.
+It adds a no-plugin baseline arm automatically. A run uses the runner's Claude usage, so set a cost cap.
+`make check` only checks the case files and spends nothing.
+
+**Results (2026-12-06, 3 runs per case per arm):** with the plugin 15 of 18 runs passed the rubric, plain Claude 7 of
+18, at about 0.6x the cost per run. It helps most on guardrails, evals-cost and avatar; it adds nothing on
+verification and audit; ratchet fails in both arms. Full table, method and caveats: [`evals/RESULTS.md`](evals/RESULTS.md).
 
 ## Develop
 `make check` runs lint and the zero-token test suite (skills format, cost meter, audit, the scaffold template's own

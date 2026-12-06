@@ -17,7 +17,8 @@ All notable changes to this plugin are recorded here. The format follows
 - `docs/USING-THE-GUARD-ELSEWHERE.md` and `docs/examples/guard_adapter.py`: the guard's contract and a stdlib
   Python adapter for agent loops outside Claude Code.
 - A heuristic audit of an existing harness.
-- An `evals/` suite of six routing cases for `claude plugin eval` (authored, not yet run).
+- An `evals/` suite of six routing cases for `claude plugin eval`, with results in `evals/RESULTS.md`
+  (15 of 18 runs passed with the plugin, 7 of 18 without).
 - A plugin icon.
 - CI: a GitHub Actions workflow that runs `make check` on ubuntu and macos.
 - Tested on Claude Code 2.1.337, macOS Bash 3.2 and Debian Bash 5.2.
