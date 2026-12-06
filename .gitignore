@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.harness/
+docs/plans/
+avatar-harness-skills/evals/results/

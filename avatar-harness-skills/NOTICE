@@ -1,0 +1,12 @@
+avatar-harness-skills
+Copyright 2026 Abhijeet Babar. Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party material:
+
+1. skills/harness-scaffold/template/ adapts templates from "Learn Harness Engineering" by WalkingLab
+   (https://github.com/walkinglabs/learn-harness-engineering), MIT License, Copyright (c) 2025 WalkingLab.
+   The full licence text is in skills/harness-scaffold/template/NOTICE.
+
+2. docs/HARNESS-ENGINEERING-PRACTICES.md summarises and cites the essays and papers indexed by
+   "Awesome Harness Engineering" (https://github.com/ai-boost/awesome-harness-engineering, CC0).
+   Each source is attributed in §15 of the guide; no source text is reproduced beyond short quotations.
