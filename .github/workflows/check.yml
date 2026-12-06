@@ -17,7 +17,16 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
     steps:
-      - uses: actions/checkout@v4
+      # The repo uses SHA-256 object IDs, which actions/checkout@v4 cannot fetch, so check out with plain git.
+      - name: Check out (SHA-256 repository)
+        env:
+          REPO: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$REPO"
+          git fetch -q --depth 1 origin "$GITHUB_REF"
+          git checkout -q FETCH_HEAD
+          git --no-pager log --oneline -1
       - name: Ensure jq and python3 are present
         run: |
           if ! command -v jq >/dev/null 2>&1; then
