@@ -34,7 +34,11 @@ Fixes from the first real install (a research-assistant project).
   `core-avatar-switch` uses it, so `activ""e` or `"switch"` no longer slips past. The rule now matches
   `avatar.sh switch` only where it is run (not in grep, echo or a commit message) and `.harness/active` only as
   the target of `ln`/`cp` or the operand of `mv`/`rm`/`unlink` (copying out and `active-*` names stay allowed).
-  `core-guardrail-tamper-shell` also catches `sponge` and `>|`. 54 new template tests (both ways).
+  `core-guardrail-tamper-shell` also catches `sponge` and `>|`.
+- A quote split in a guarded file name (`guardrail""s.json`, `kernel/hoo""ks/`, `.claude/sett""ings.json`) got past
+  the shell tamper rule. New `core-guardrail-tamper-plain` repeats its redirect, tee, sponge, cp, mv, rm, sed -i and
+  dd checks on the command with quotes removed. The raw rule keeps the quote-dependent `open(..., 'w')` check.
+  65 new template tests in this release (both ways).
 - The plugin test now fails on any stale "`<n> tests`" or "`<n> passing tests`" in README.md and the scaffold
   skill; `skills/harness-scaffold/SKILL.md` still said 129.
 - `scripts/minimal.sh` tells the human, not the agent, to switch avatar.

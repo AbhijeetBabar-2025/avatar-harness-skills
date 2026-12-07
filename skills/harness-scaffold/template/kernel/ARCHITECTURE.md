@@ -33,7 +33,8 @@ switch changes enforcement immediately; the instruction import refreshes on the 
 2. Only `scripts/verify-feature.sh` sets a feature to `passing` (guard rule `core-pass-state-gate`).
 3. Only a human approves a cross-avatar handoff (guard rule `core-human-approval`).
 4. The agent cannot edit the core guardrails or hook wiring, by file tool or shell (guard rules
-   `core-guardrail-tamper`, `core-guardrail-tamper-shell`); editing an avatar's `guardrails.json` asks the human
+   `core-guardrail-tamper`, `core-guardrail-tamper-shell`, and `core-guardrail-tamper-plain` on the command with
+   quotes removed); editing an avatar's `guardrails.json` asks the human
    (`core-avatar-guardrails-edit`).
 5. Only the human switches the active avatar (guard rules `core-avatar-switch`, `core-avatar-switch-file`).
 6. Bash 3.2 + jq only; no other runtime dependencies.
@@ -45,8 +46,11 @@ present: in unattended or auto-approving sessions they protect nothing, so anyth
 Known gaps, covered by the Claude Code sandbox and review rather than by rules:
 - A script written to a file and then run, or code built at run time (`base64 -d | sh`, string concatenation
   in Python), hides its target from the regex.
-- `core-avatar-switch` matches on the command with quotes removed (`"field": "plain"`); the tamper rules match the
-  raw command, so a quote split inside `guardrails.json` (`guardrails.js""on`) is not caught there.
+- Script writes that need quotes to be seen (`open(..., 'w')`) are matched on the raw command only; a quote split
+  inside the file name is caught there only when the script also calls `.write`, `os.replace` or similar.
 - `git checkout` / `git restore` / `git apply` / `patch` of guarded files is allowed (it usually restores the
   committed version).
 - A script that changes directory itself (`os.chdir('.harness')` then `os.remove('active')`) is not caught.
+
+Known false positives (denied though harmless): an echoed string that contains `bash …avatar.sh switch`, and
+`cp active <dest>` run after `cd .harness` (copying the link out).

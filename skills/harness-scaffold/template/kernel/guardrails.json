@@ -83,6 +83,15 @@
       "fix": "Read them freely. Propose the change in your reply; the human edits the core files, and an avatar's guardrails.json goes through the Edit tool so the human can approve it."
     },
     {
+      "id": "core-guardrail-tamper-plain",
+      "tool": "^Bash$",
+      "field": "plain",
+      "match": ">[>|]?\\s*['\\\"]?(?:[^\\s'\\\"<>|;&]*guardrails\\.json|[^\\s'\\\"<>|;&]*kernel/hooks/[^\\s'\\\"<>|;&]*|(?:[^\\s'\\\"<>|;&]*\\.claude/)?settings(?:\\.local)?\\.json)|\\b(?:tee|sponge)\\b[^|;&]*(?<=[\\s'\\\"=>(,])(?:[^\\s'\\\"<>|;&]*guardrails\\.json|[^\\s'\\\"<>|;&]*kernel/hooks/[^\\s'\\\"<>|;&]*|(?:[^\\s'\\\"<>|;&]*\\.claude/)?settings(?:\\.local)?\\.json)|\\b(?:cp|ln|install|rsync)\\b[^|;&]*(?<=[\\s'\\\"=>(,])(?:[^\\s'\\\"<>|;&]*guardrails\\.json|[^\\s'\\\"<>|;&]*kernel/hooks/[^\\s'\\\"<>|;&]*|(?:[^\\s'\\\"<>|;&]*\\.claude/)?settings(?:\\.local)?\\.json)['\\\"]?\\s*(?:$|[;|&)])|\\bdd\\b[^|;&]*of=(?:[^\\s'\\\"<>|;&]*guardrails\\.json|[^\\s'\\\"<>|;&]*kernel/hooks/[^\\s'\\\"<>|;&]*|(?:[^\\s'\\\"<>|;&]*\\.claude/)?settings(?:\\.local)?\\.json)|\\b(?:mv|rm|unlink|truncate|chmod|shred)\\b[^|;&]*(?<=[\\s'\\\"=>(,])(?:[^\\s'\\\"<>|;&]*guardrails\\.json|[^\\s'\\\"<>|;&]*kernel/hooks/[^\\s'\\\"<>|;&]*|(?:[^\\s'\\\"<>|;&]*\\.claude/)?settings(?:\\.local)?\\.json)|\\b(?:sed|perl|ruby)\\b[^|;&]*\\s-[a-zA-Z]*i[^|;&]*(?<=[\\s'\\\"=>(,])(?:[^\\s'\\\"<>|;&]*guardrails\\.json|[^\\s'\\\"<>|;&]*kernel/hooks/[^\\s'\\\"<>|;&]*|(?:[^\\s'\\\"<>|;&]*\\.claude/)?settings(?:\\.local)?\\.json)|^(?=[\\s\\S]*(?:guardrails\\.json|kernel/hooks/|settings(?:\\.local)?\\.json))(?=[\\s\\S]*(?:\\.write|writeFile|write_text|os\\.(?:replace|rename|remove|unlink|symlink)|shutil\\.|fs\\.(?:rm|unlink|rename|copyFile)))",
+      "what": "Shell write to guardrails, hooks or hook wiring blocked (quotes ignored)",
+      "why": "The agent must not change the rules that govern it; a redirect, tee, sponge, cp, mv, sed -i or script write gets around the file-tool rule.",
+      "fix": "Read them freely. Propose the change in your reply; the human edits the core files, and an avatar's guardrails.json goes through the Edit tool so the human can approve it."
+    },
+    {
       "id": "core-avatar-switch",
       "tool": "^Bash$",
       "match": "(?:^\\s*|[;&|(`]\\s*|\\b(?:bash|sh|zsh|exec|source|env|nohup|xargs|command|time)(?:\\s+-\\S+)*\\s+)(?:\\S*/)?avatar\\.sh\\s+switch\\b|\\b(?:mv|rm|unlink)\\b[^;&|]*(?:^|[\\s=(,])\\S*\\.harness/active/?(?=$|[\\s;&|),])|\\b(?:ln|cp|rsync|install)\\b[^;&|]*(?:^|[\\s=(,])\\S*\\.harness/active/?\\s*(?:$|[;&|)])|\\bcd\\s+\\S*\\.harness/?\\s*(?:&&|;|\\|\\|)[\\s\\S]*\\b(?:ln|mv|rm|unlink|cp|rsync|install)\\b[^;&|]*\\s(?:\\./)?active/?(?=$|[\\s;&|)])|^(?=[\\s\\S]*\\.harness/active/?(?:$|[\\s;&|),]))(?=[\\s\\S]*(?:symlink|os\\.(?:remove|unlink|rename|replace)|shutil\\.|\\.(?:unlink|rename|replace)\\(|fs\\.(?:rm|unlink|rename)))",
