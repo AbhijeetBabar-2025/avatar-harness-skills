@@ -18,11 +18,12 @@ Enforce in hooks, not prose: a PreToolUse hook that returns `deny` is a control;
 
 ## Rule anatomy
 ```json
-{ "id": "<core|domain>-<name>", "tool": "^Bash$", "match": "<regex>", "field": "subject|input",
+{ "id": "<core|domain>-<name>", "tool": "^Bash$", "match": "<regex>", "field": "subject|input|plain",
   "what": "Force-push blocked", "why": "Rewrites shared history.", "fix": "Push normally, or ask the human." }
 ```
 `match` is tested against the Bash command, else the file path, else the input JSON; `"field": "input"` matches the
-whole input JSON (e.g. the text an Edit writes). jq (Oniguruma) and fancy-regex support lookahead; Go RE2 and Rust
+whole input JSON (e.g. the text an Edit writes); `"plain"` matches the subject with quotes and backslashes removed, so
+`"switch"` or `activ""e` cannot split a word. jq (Oniguruma) and fancy-regex support lookahead; Go RE2 and Rust
 `regex` do not.
 
 ## Hook output (Claude Code)

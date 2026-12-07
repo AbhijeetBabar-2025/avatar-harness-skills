@@ -56,6 +56,8 @@ n="$(sed -n 's/^passed: \([0-9]*\).*/\1/p' "$TMP/tpl.txt" | tail -1)"
 if [ $r -eq 0 ]; then ok "template make check passes ($n tests)"; else bad "template make check" "$(tail -5 "$TMP/tpl.txt")"; fi
 for f in README.md skills/harness-scaffold/SKILL.md; do
   check "$f states the real template test count ($n)" grep -q "$n tests" "$ROOT/$f"
+  stale="$(grep -Eo '[0-9]+ (passing )?tests' "$ROOT/$f" | grep -Ev "^$n (passing )?tests$" | head -1)"
+  if [ -z "$stale" ]; then ok "$f has no stale test count"; else bad "$f has no stale test count" "found \"$stale\", expected $n"; fi
 done
 cp -R "$ROOT/skills/harness-scaffold/template" "$TMP/min"
 (cd "$TMP/min" && make setup >/dev/null 2>&1 && make minimal >/dev/null 2>&1 && make check > "$TMP/min.txt" 2>&1); r=$?

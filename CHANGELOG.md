@@ -29,7 +29,17 @@ Fixes from the first real install (a research-assistant project).
   `kernel/empty-guardrails.json`; new `core-guardrail-tamper-shell` denies redirects, `tee`, `cp`/`ln`/`install`
   onto, `mv`/`rm`/`chmod` of, `sed -i`/`perl -i` on, and script writes naming any `guardrails.json`, `kernel/hooks/`
   or `.claude/settings(.local).json`. Editing an avatar's `guardrails.json` with a file tool now asks the human
-  (`core-avatar-guardrails-edit`). Reading these files stays allowed. 33 new template tests (both ways).
+  (`core-avatar-guardrails-edit`). Reading these files stays allowed.
+- Guard rules can set `"field": "plain"` to match the command with quotes and backslashes removed.
+  `core-avatar-switch` uses it, so `activ""e` or `"switch"` no longer slips past. The rule now matches
+  `avatar.sh switch` only where it is run (not in grep, echo or a commit message) and `.harness/active` only as
+  the target of `ln`/`cp` or the operand of `mv`/`rm`/`unlink` (copying out and `active-*` names stay allowed).
+  `core-guardrail-tamper-shell` also catches `sponge` and `>|`. 54 new template tests (both ways).
+- The plugin test now fails on any stale "`<n> tests`" or "`<n> passing tests`" in README.md and the scaffold
+  skill; `skills/harness-scaffold/SKILL.md` still said 129.
+- `scripts/minimal.sh` tells the human, not the agent, to switch avatar.
+- `kernel/ARCHITECTURE.md` lists the guard's known gaps and notes that `ask` rules protect nothing in
+  unattended sessions.
 
 ## [0.1.0] - 2026-12-06
 

@@ -60,7 +60,7 @@ validate_one() {
                  "guardrails.json: rule id \"\($r.id)\" redefines a core rule; core rules cannot be changed by an avatar" else empty end),
               (if (try ("" | test($r.tool // "")) catch "bad") == "bad" then "guardrails.json: rule \($r.id) has an invalid tool regex" else empty end),
               (if $r.match and ((try ("" | test($r.match)) catch "bad") == "bad") then "guardrails.json: rule \($r.id) has an invalid match regex" else empty end),
-              (if ($r.field // "subject") as $f | ["subject","input"] | index($f) | not then "guardrails.json: rule \($r.id) field must be \"subject\" or \"input\"" else empty end)))
+              (if ($r.field // "subject") as $f | ["subject","input","plain"] | index($f) | not then "guardrails.json: rule \($r.id) field must be \"subject\", \"input\" or \"plain\"" else empty end)))
         ] | map(. + "\\n") | join("")' "$dir/guardrails.json" 2>/dev/null || echo 'guardrails.json: not valid JSON\n')"
   fi
 

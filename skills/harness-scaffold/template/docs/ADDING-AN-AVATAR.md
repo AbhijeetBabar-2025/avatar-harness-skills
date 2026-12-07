@@ -13,7 +13,7 @@ This copies `avatars/_template/` and validates the result.
 | File | What to write | Rules |
 | --- | --- | --- |
 | `INSTRUCTIONS.md` | Role, what to read first, domain rules (with why + expiry), definition of done | Under 150 lines; detail goes in `avatars/<name>/docs/` |
-| `guardrails.json` | Extra `deny` and `ask` rules | No `allow`; ids must not start with `core-`; each rule has `id, tool, what, why, fix`; optional `match` regex and `field` (`subject` or `input`) |
+| `guardrails.json` | Extra `deny` and `ask` rules | No `allow`; ids must not start with `core-`; each rule has `id, tool, what, why, fix`; optional `match` regex and `field` (`subject`, `input` or `plain`) |
 | `feature_list.json` | Features as behaviour + verification command + state + evidence | One session per feature; states `not_started, active, blocked, passing` |
 | `verify.sh` | The avatar's definition of evidence; exit 0 = done | Print failures as WHAT / WHY / FIX |
 
@@ -38,5 +38,6 @@ An untested guardrail fails silently on the one call that matters.
 ## Rule writing tips
 - `tool` matches the tool name (`^Bash$`, `^mcp__.*gmail.*`).
 - `match` matches the Bash command, else the file path, else the input JSON. Use `"field": "input"`
-  to match the whole input JSON (for example, the text an Edit writes).
+  to match the whole input JSON (for example, the text an Edit writes), or `"field": "plain"` to match the
+  subject with quotes and backslashes removed (so `rm"" x` or `"rm" x` still reads as `rm x`).
 - Regexes use jq's Oniguruma syntax; lookahead `(?!...)` works.

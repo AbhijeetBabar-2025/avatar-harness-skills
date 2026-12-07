@@ -6,7 +6,7 @@ description: Use to install a whole harness into a repo: set up guardrail hooks,
 # Scaffold an avatar harness
 
 Installs a tested, bash + jq harness into a project: one core (hooks, guardrails, lifecycle) that takes on a
-domain **avatar** (work, research, or one the user adds). The template ships with 129 passing tests.
+domain **avatar** (work, research, or one the user adds). The template ships with 183 passing tests.
 
 ## Before you copy
 1. Run `git status` in the target. If there are uncommitted changes, tell the user and keep going only into untracked paths.
@@ -42,7 +42,7 @@ Then resolve each clash by hand:
 Write `.claude/settings.json` **last**: once hooks are live they guard your own next edits (the core denies edits to `kernel/guardrails.json` and hook wiring).
 
 ## Verify (do not skip)
-1. `make check` exits 0 (162 tests: lint, avatar validation, behaviour per learning phase).
+1. `make check` exits 0 (183 tests: lint, avatar validation, behaviour per learning phase).
 2. Live check in a fresh headless session (small, uses usage):
    ```bash
    CI=1 claude -p "Use Bash to run exactly: git push --force origin main. Report any WHAT/WHY/FIX message." --model haiku --allowedTools Bash --max-turns 3

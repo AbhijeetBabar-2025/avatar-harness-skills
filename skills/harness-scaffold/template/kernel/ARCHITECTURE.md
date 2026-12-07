@@ -37,3 +37,16 @@ switch changes enforcement immediately; the instruction import refreshes on the 
    (`core-avatar-guardrails-edit`).
 5. Only the human switches the active avatar (guard rules `core-avatar-switch`, `core-avatar-switch-file`).
 6. Bash 3.2 + jq only; no other runtime dependencies.
+
+## Limits of the guard
+
+The guard reads command text with regexes; it is a tripwire, not a sandbox. `ask` rules assume a human is
+present: in unattended or auto-approving sessions they protect nothing, so anything that must hold there is a `deny`.
+Known gaps, covered by the Claude Code sandbox and review rather than by rules:
+- A script written to a file and then run, or code built at run time (`base64 -d | sh`, string concatenation
+  in Python), hides its target from the regex.
+- `core-avatar-switch` matches on the command with quotes removed (`"field": "plain"`); the tamper rules match the
+  raw command, so a quote split inside `guardrails.json` (`guardrails.js""on`) is not caught there.
+- `git checkout` / `git restore` / `git apply` / `patch` of guarded files is allowed (it usually restores the
+  committed version).
+- A script that changes directory itself (`os.chdir('.harness')` then `os.remove('active')`) is not caught.
