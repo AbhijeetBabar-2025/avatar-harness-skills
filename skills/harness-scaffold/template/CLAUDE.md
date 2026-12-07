@@ -9,8 +9,8 @@ rules, never loosen them.
 
 @.harness/active/INSTRUCTIONS.md
 
-If the line above shows no avatar, run `bash scripts/avatar.sh switch work` (or `make setup`).
-Switch with `/avatar switch <name>`; list with `/avatar list`.
+If the line above shows no avatar, ask the human to run `make setup`.
+Only the human switches avatars: `! bash scripts/avatar.sh switch <name>`. List with `/avatar list`.
 
 ## Hard rules (enforced by hooks in `kernel/hooks/`, not by this text)
 
@@ -18,9 +18,12 @@ Switch with `/avatar switch <name>`; list with `/avatar list`.
 2. MUST NOT read, write or commit `.env` or key files. Why: secrets never enter context or git.
 3. MUST NOT run `rm -rf` outside build output (`dist`, `build`, `node_modules`, caches).
 4. MUST NOT call broker, payment or money-moving tools. Why: no live money in any avatar.
-5. MUST NOT run `avatar.sh approve`. Why: approvals are the human's node (see `docs/graph.md`).
+5. MUST NOT run `avatar.sh approve` or `avatar.sh switch`, or touch `.harness/active`. Why: approvals and
+   the choice of avatar (and so of guardrails) are the human's (see `docs/graph.md`).
 6. Ask before `git push`, sending messages, or deploys. Why: outward-facing actions.
 
+MUST NOT change `kernel/guardrails.json`, `kernel/hooks/` or `.claude/settings*.json`, nor write any
+`guardrails.json` from the shell; editing an avatar's `guardrails.json` with the Edit tool asks the human first.
 Hook source of truth: `kernel/guardrails.json`. A blocked call returns WHAT / WHY / FIX: follow the FIX.
 
 ## Session lifecycle (every avatar)

@@ -42,7 +42,7 @@ Content is mostly Markdown skills plus a bash + jq harness template; the only ru
 
 ## Cross-file invariants the tests check
 
-- The template test count (currently 117) must appear as "`<n> tests`" in both `README.md` and
+- The template test count (currently 129) must appear as "`<n> tests`" in both `README.md` and
   `skills/harness-scaffold/SKILL.md`. Adding or removing a template test means updating both.
 - `plugin.json` version = marketplace entry version = top `## [x.y.z]` in `CHANGELOG.md`.
 - `docs/HARNESS-ENGINEERING-PRACTICES.md` must keep the heading `## 14. Production-grade checklist`, and every figure added

@@ -174,7 +174,7 @@ output, `.env`/key files (tool + shell), money/broker/payment tools, editing gua
 `passing`, self-approving human checkpoints. Ask: `git push`, sending messages, deploys, new dependencies.
 
 ### 5.4 Testing guardrails
-- Test every rule both ways: must-block and must-allow cases (e.g. 63 cases across 12 guards [Marmelab]; 117 in our template).
+- Test every rule both ways: must-block and must-allow cases (e.g. 63 cases across 12 guards [Marmelab]; 129 in our template).
 - Test fail-closed (corrupt rule file ⇒ deny) and precedence (domain deny beats core ask).
 - Isolate tests from the developer's global settings [Marmelab].
 - Mutation spot-check: delete a rule in a scratch copy; tests must fail.

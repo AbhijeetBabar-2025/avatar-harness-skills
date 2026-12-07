@@ -34,13 +34,13 @@ repoints `.harness/active` and the hooks follow on the next tool call. Install t
 ```bash
 bash scripts/avatar.sh new accounting "Bookkeeping and reconciliation; read-only on money"
 bash scripts/avatar.sh validate accounting
-bash scripts/avatar.sh switch accounting        # or /avatar switch accounting
+! bash scripts/avatar.sh switch accounting      # the human runs this; the agent is denied
 bash scripts/avatar.sh handoff research work "<brief>"   # cross-avatar request, pending human approval
 ! bash scripts/avatar.sh approve .harness/handoffs/<file>.md   # the human runs this; the agent is denied
 make check
 ```
-After a mid-session switch, re-read the new avatar's INSTRUCTIONS/progress/feature list (the `/avatar switch` command
-does this); the CLAUDE.md import refreshes on the next session.
+After the human switches mid-session, re-read the new avatar's INSTRUCTIONS/progress/feature list (`/avatar switch`
+tells the human what to run, then does this); the CLAUDE.md import refreshes on the next session.
 
 ## Example avatar rules
 | Avatar | Extra deny | Extra ask | Evidence |

@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "avatar-harness-skills",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "source": "./",
       "description": "Design, build, guard, verify and cost-check local agent harnesses on Claude Code, with switchable domain avatars."
     }
