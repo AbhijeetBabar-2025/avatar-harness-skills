@@ -21,6 +21,15 @@ Fixes from the first real install (a research-assistant project).
   `ok` is false (with the error's first line, redacted) for failed or interrupted calls, true after
   `PostToolUse`, and null only when the event is unknown.
 - The scaffold skill says that hook-registration tests fail until the settings merge is done.
+- The agent could switch the active avatar (`avatar.sh switch`, `ln`/`mv`/`rm` of `.harness/active`, a script
+  `os.symlink`, or a file-tool write through `.harness/active`) and so swap in weaker guardrails. New core rules
+  `core-avatar-switch` and `core-avatar-switch-file` deny it; the human switches with
+  `! bash scripts/avatar.sh switch <name>`, and `/avatar switch` now tells them to.
+- `core-guardrail-tamper` missed `NotebookEdit` and every shell write. It now covers `NotebookEdit` and
+  `kernel/empty-guardrails.json`; new `core-guardrail-tamper-shell` denies redirects, `tee`, `cp`/`ln`/`install`
+  onto, `mv`/`rm`/`chmod` of, `sed -i`/`perl -i` on, and script writes naming any `guardrails.json`, `kernel/hooks/`
+  or `.claude/settings(.local).json`. Editing an avatar's `guardrails.json` with a file tool now asks the human
+  (`core-avatar-guardrails-edit`). Reading these files stays allowed. 33 new template tests (both ways).
 
 ## [0.1.0] - 2026-12-06
 

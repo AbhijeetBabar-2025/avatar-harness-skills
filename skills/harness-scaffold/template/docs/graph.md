@@ -6,7 +6,7 @@ edge that passes through a human approval node.
 
 ```mermaid
 flowchart LR
-  Op([Operator]) -->|/avatar switch| Route{Active avatar}
+  Op([Operator]) -->|avatar.sh switch| Route{Active avatar}
   Route -->|work| Work[Work node<br/>maker-checker loop]
   Route -->|research| Research[Research node<br/>research loop]
   Route -->|new avatar| Other[Your avatar node]
@@ -39,7 +39,7 @@ flowchart LR
 ## Routing rules
 | From | Condition | To |
 | --- | --- | --- |
-| operator | `/avatar switch <name>` | that avatar |
+| operator | human runs `! bash scripts/avatar.sh switch <name>` (the agent is denied) | that avatar |
 | avatar | its feature check fails | same avatar (retry) |
 | avatar | needs another domain | handoff file, status pending |
 | handoff | human runs `! bash scripts/avatar.sh approve <file>` | target avatar sees "Approved handoff to act on" |

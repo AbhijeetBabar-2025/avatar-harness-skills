@@ -68,11 +68,35 @@
     },
     {
       "id": "core-guardrail-tamper",
-      "tool": "^(Edit|Write|MultiEdit)$",
-      "match": "kernel/(guardrails\\.json|hooks/)|\\.claude/settings(\\.local)?\\.json$",
+      "tool": "^(Edit|Write|MultiEdit|NotebookEdit)$",
+      "match": "kernel/(guardrails\\.json|empty-guardrails\\.json|hooks/)|(^|/)\\.claude/settings(\\.local)?\\.json$",
       "what": "Editing the core guardrails or hook wiring blocked",
       "why": "The agent must not change the rules that govern it.",
       "fix": "Propose the change in your reply; the human edits these files."
+    },
+    {
+      "id": "core-guardrail-tamper-shell",
+      "tool": "^Bash$",
+      "match": ">>?\\s*['\\\"]?(?:[^\\s'\\\"<>|;&]*guardrails\\.json|[^\\s'\\\"<>|;&]*kernel/hooks/[^\\s'\\\"<>|;&]*|(?:[^\\s'\\\"<>|;&]*\\.claude/)?settings(?:\\.local)?\\.json)|\\btee\\b[^|;&]*(?<=[\\s'\\\"=>(,])(?:[^\\s'\\\"<>|;&]*guardrails\\.json|[^\\s'\\\"<>|;&]*kernel/hooks/[^\\s'\\\"<>|;&]*|(?:[^\\s'\\\"<>|;&]*\\.claude/)?settings(?:\\.local)?\\.json)|\\b(?:cp|ln|install|rsync)\\b[^|;&]*(?<=[\\s'\\\"=>(,])(?:[^\\s'\\\"<>|;&]*guardrails\\.json|[^\\s'\\\"<>|;&]*kernel/hooks/[^\\s'\\\"<>|;&]*|(?:[^\\s'\\\"<>|;&]*\\.claude/)?settings(?:\\.local)?\\.json)['\\\"]?\\s*(?:$|[;|&)])|\\bdd\\b[^|;&]*of=(?:[^\\s'\\\"<>|;&]*guardrails\\.json|[^\\s'\\\"<>|;&]*kernel/hooks/[^\\s'\\\"<>|;&]*|(?:[^\\s'\\\"<>|;&]*\\.claude/)?settings(?:\\.local)?\\.json)|\\b(?:mv|rm|unlink|truncate|chmod|shred)\\b[^|;&]*(?<=[\\s'\\\"=>(,])(?:[^\\s'\\\"<>|;&]*guardrails\\.json|[^\\s'\\\"<>|;&]*kernel/hooks/[^\\s'\\\"<>|;&]*|(?:[^\\s'\\\"<>|;&]*\\.claude/)?settings(?:\\.local)?\\.json)|\\b(?:sed|perl|ruby)\\b[^|;&]*\\s-[a-zA-Z]*i[^|;&]*(?<=[\\s'\\\"=>(,])(?:[^\\s'\\\"<>|;&]*guardrails\\.json|[^\\s'\\\"<>|;&]*kernel/hooks/[^\\s'\\\"<>|;&]*|(?:[^\\s'\\\"<>|;&]*\\.claude/)?settings(?:\\.local)?\\.json)|^(?=[\\s\\S]*(?:guardrails\\.json|kernel/hooks/|settings(?:\\.local)?\\.json))(?=[\\s\\S]*(?:\\.write|writeFile|write_text|open\\([^)]*['\\\"][wa+]|os\\.(?:replace|rename|remove|unlink|symlink)|shutil\\.|fs\\.(?:rm|unlink|rename|copyFile)))",
+      "what": "Shell write to guardrails, hooks or hook wiring blocked",
+      "why": "The agent must not change the rules that govern it; a redirect, tee, cp, mv, sed -i or script write gets around the file-tool rule.",
+      "fix": "Read them freely. Propose the change in your reply; the human edits the core files, and an avatar's guardrails.json goes through the Edit tool so the human can approve it."
+    },
+    {
+      "id": "core-avatar-switch",
+      "tool": "^Bash$",
+      "match": "avatar\\.sh\\s+switch\\b|^(?=[\\s\\S]*\\.harness)(?=[\\s\\S]*\\bactive\\b)(?=[\\s\\S]*(?:\\b(?:ln|mv|rm|unlink|cp|rsync|install)\\b|symlink|\\brename|\\breplace\\b|\\bremove\\b))",
+      "what": "Switching the active avatar blocked",
+      "why": "Switching swaps in another avatar's guardrails at once; choosing the role is the human's decision.",
+      "fix": "Read .harness/active freely. Tell the human; they switch in their own terminal: `! bash scripts/avatar.sh switch <name>`."
+    },
+    {
+      "id": "core-avatar-switch-file",
+      "tool": "^(Edit|Write|MultiEdit|NotebookEdit)$",
+      "match": "(^|/)\\.harness/active(/|$)",
+      "what": "Writing through .harness/active blocked",
+      "why": "The active-avatar link decides which guardrails apply; only the human repoints it.",
+      "fix": "Edit the avatar's own files under avatars/<name>/. To change avatar: Tell the human; they switch in their own terminal: `! bash scripts/avatar.sh switch <name>`."
     },
     {
       "id": "core-pass-state-gate",
@@ -123,6 +147,14 @@
       "what": "Command run through a variable or eval",
       "why": "The guard reads command text; a program named by a variable or built by eval cannot be checked, so it could hide a blocked command.",
       "fix": "Write the command out literally so the guard can check it, or ask the human to approve this one."
+    },
+    {
+      "id": "core-avatar-guardrails-edit",
+      "tool": "^(Edit|Write|MultiEdit|NotebookEdit)$",
+      "match": "(^|/)guardrails\\.json$",
+      "what": "Editing an avatar's guardrails needs approval",
+      "why": "Removing or weakening an avatar rule loosens what the agent may do.",
+      "fix": "Confirm with the human, then run `bash scripts/avatar.sh validate <name>`."
     }
   ]
 }

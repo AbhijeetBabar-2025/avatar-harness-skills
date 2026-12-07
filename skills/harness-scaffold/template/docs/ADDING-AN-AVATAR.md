@@ -22,7 +22,7 @@ This copies `avatars/_template/` and validates the result.
 ## 3. Check and switch
 ```bash
 bash scripts/avatar.sh validate accounting
-bash scripts/avatar.sh switch accounting     # or /avatar switch accounting
+bash scripts/avatar.sh switch accounting     # the human runs this; the guard blocks the agent
 make check
 ```
 

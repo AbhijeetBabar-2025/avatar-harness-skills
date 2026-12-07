@@ -122,7 +122,7 @@ cmd_status() {
   local a
   a="$(active_avatar)"
   if [ -z "$a" ]; then
-    echo "No active avatar. Fix: bash scripts/avatar.sh switch work"
+    echo "No active avatar. Fix: the human runs 'make setup' (or '! bash scripts/avatar.sh switch <name>')"
     return 0
   fi
   echo "Active avatar: $a - $(jq -r .description "$AVATARS/$a/avatar.json")"

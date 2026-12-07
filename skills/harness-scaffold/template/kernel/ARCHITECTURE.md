@@ -32,5 +32,8 @@ switch changes enforcement immediately; the instruction import refreshes on the 
 1. Avatars can add restrictions, never remove them (`scripts/avatar.sh validate`).
 2. Only `scripts/verify-feature.sh` sets a feature to `passing` (guard rule `core-pass-state-gate`).
 3. Only a human approves a cross-avatar handoff (guard rule `core-human-approval`).
-4. The agent cannot edit the core guardrails or hook wiring (guard rule `core-guardrail-tamper`).
-5. Bash 3.2 + jq only; no other runtime dependencies.
+4. The agent cannot edit the core guardrails or hook wiring, by file tool or shell (guard rules
+   `core-guardrail-tamper`, `core-guardrail-tamper-shell`); editing an avatar's `guardrails.json` asks the human
+   (`core-avatar-guardrails-edit`).
+5. Only the human switches the active avatar (guard rules `core-avatar-switch`, `core-avatar-switch-file`).
+6. Bash 3.2 + jq only; no other runtime dependencies.
